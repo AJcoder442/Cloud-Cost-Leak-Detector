@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Cost Leak Detector | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for Graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-brands fa-aws aws-logo"></i>
+                <h2>FinOps<span class="highlight">Guard</span></h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-view="dashboard"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+                <a href="#" class="nav-item" data-view="ec2"><i class="fa-solid fa-server"></i> EC2 Instances</a>
+                <a href="#" class="nav-item" data-view="ebs"><i class="fa-solid fa-hard-drive"></i> EBS Volumes</a>
+                <a href="#" class="nav-item" data-view="eip"><i class="fa-solid fa-network-wired"></i> Elastic IPs</a>
+                <a href="#" class="nav-item" data-view="settings"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="dot pulse"></span>
+                    Auto-Scan: Active
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-titles">
+                    <h1>Cloud Cost Leak Detector</h1>
+                    <p>Automated AWS FinOps & DevOps Platform</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-primary" id="runScanBtn">
+                        <i class="fa-solid fa-rotate-right"></i> Run Manual Scan
+                    </button>
+                    <div class="profile-icon">Admin</div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="dashboard-view" class="view-section active">
+                <!-- Summary Cards -->
+                <section class="summary-cards">
+                    <div class="card stat-card">
+                        <div class="stat-icon alert-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="stat-details">
+                            <h3>Total Leaks Found</h3>
+                            <h2 id="totalLeaks">0</h2>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon warning-orange"><i class="fa-solid fa-dollar-sign"></i></div>
+                        <div class="stat-details">
+                            <h3>Est. Monthly Waste</h3>
+                            <h2 id="monthlyWaste">$0.00</h2>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon safe-green"><i class="fa-solid fa-check-shield"></i></div>
+                        <div class="stat-details">
+                            <h3>Resources Scanned</h3>
+                            <h2 id="resourcesScanned">0</h2>
+                        </div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="stat-icon info-blue"><i class="fa-solid fa-clock"></i></div>
+                        <div class="stat-details">
+                            <h3>Last Scan Time</h3>
+                            <h2 id="lastScanTime">Never</h2>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="dashboard-grid">
+                    <!-- Chart Section -->
+                    <section class="card chart-section">
+                        <div class="card-header">
+                            <h3>Cost Leak Distribution</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="leakChart"></canvas>
+                        </div>
+                    </section>
+
+                    <!-- Details Table Section -->
+                    <section class="card table-section">
+                        <div class="card-header">
+                            <h3>Detected Leaks (Action Required)</h3>
+                        </div>
+                        <div class="table-container">
+                            <table id="leaksTable">
+                                <thead>
+                                    <tr>
+                                        <th>Resource ID</th>
+                                        <th>Type</th>
+                                        <th>Reason</th>
+                                        <th>Est. Waste/Mo</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Data injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- EC2 Instances View -->
+            <div id="ec2-view" class="view-section">
+                <div class="card table-section">
+                    <div class="card-header">
+                        <h3>Idle EC2 Instances</h3>
+                    </div>
+                    <div class="table-container">
+                        <table id="ec2Table">
+                            <thead>
+                                <tr>
+                                    <th>Instance ID</th>
+                                    <th>Instance Type</th>
+                                    <th>State</th>
+                                    <th>Est. Waste/Mo</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- EC2 leaks injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EBS Volumes View -->
+            <div id="ebs-view" class="view-section">
+                <div class="card table-section">
+                    <div class="card-header">
+                        <h3>Unattached EBS Volumes</h3>
+                    </div>
+                    <div class="table-container">
+                        <table id="ebsTable">
+                            <thead>
+                                <tr>
+                                    <th>Volume ID</th>
+                                    <th>Size</th>
+                                    <th>Type</th>
+                                    <th>Est. Waste/Mo</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- EBS leaks injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Elastic IPs View -->
+            <div id="eip-view" class="view-section">
+                <div class="card table-section">
+                    <div class="card-header">
+                        <h3>Unused Elastic IPs</h3>
+                    </div>
+                    <div class="table-container">
+                        <table id="eipTable">
+                            <thead>
+                                <tr>
+                                    <th>Public IP</th>
+                                    <th>Allocation ID</th>
+                                    <th>Est. Waste/Mo</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- EIP leaks injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view-section">
+                <div class="settings-grid">
+                    <!-- Config Card -->
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h3>General Configuration</h3>
+                        </div>
+                        <form id="settings-form">
+                            <div class="form-group">
+                                <label for="run-mode-toggle">Operation Mode</label>
+                                <div class="toggle-container">
+                                    <label class="switch">
+                                        <input type="checkbox" id="run-mode-toggle" checked>
+                                        <span class="slider round"></span>
+                                    </label>
+                                    <span id="mode-label" class="mode-text">Demo Mode (Simulated Data)</span>
+                                </div>
+                            </div>
+                            <div class="form-group" id="api-url-group" style="display: none;">
+                                <label for="api-url">AWS API Gateway URL</label>
+                                <input type="url" id="api-url" placeholder="https://api-id.execute-api.region.amazonaws.com/scan" class="form-input">
+                            </div>
+                            <button type="submit" class="btn-primary"><i class="fa-solid fa-save"></i> Save Configuration</button>
+                        </form>
+                    </div>
+
+                    <!-- Pricing Estimator Card -->
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h3>FinOps Cost Estimations (Per Month)</h3>
+                        </div>
+                        <form id="pricing-form">
+                            <div class="form-group">
+                                <label for="cost-ec2">Idle EC2 Instance ($)</label>
+                                <input type="number" id="cost-ec2" step="0.1" class="form-input" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="cost-ebs">Unattached EBS Volume ($)</label>
+                                <input type="number" id="cost-ebs" step="0.1" class="form-input" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="cost-eip">Unused Elastic IP ($)</label>
+                                <input type="number" id="cost-eip" step="0.1" class="form-input" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="cost-snapshot">Old Snapshot ($)</label>
+                                <input type="number" id="cost-snapshot" step="0.1" class="form-input" min="0">
+                            </div>
+                            <button type="submit" class="btn-primary"><i class="fa-solid fa-wallet"></i> Save Pricing Guidelines</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+
+    <!-- Script for Logic -->
+    <script src="script.js"></script>
+</body>
+</html>
