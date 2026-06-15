@@ -1,7 +1,7 @@
 // State Management
 const state = {
     currentView: 'dashboard',
-    mode: localStorage.getItem('finops_mode') || 'demo', // 'demo' or 'live'
+    mode: localStorage.getItem('finops_mode') || 'live', // Default to 'live' instead of 'demo'
     apiUrl: localStorage.getItem('finops_api_url') || 'https://ti8vilvc4m.execute-api.us-east-1.amazonaws.com/scan',
     pricing: JSON.parse(localStorage.getItem('finops_pricing')) || {
         ec2: 15.00,
@@ -25,12 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setupRouting();
     setupForms();
     
-    // Load initial empty state or mock data
-    if (state.mode === 'demo') {
-        // Start with some initial mock data so the dashboard is not blank
-        state.data = generateMockData();
-    }
-    updateDashboard();
+    // Automatically trigger scan on page load (Live AWS Scan)
+    triggerScan();
 });
 
 // Setup sidebar routing
